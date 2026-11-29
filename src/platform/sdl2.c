@@ -920,6 +920,21 @@ static bool sPadFastForward;
 // threshold, so a trigger resting near the line does not toggle twice.
 static bool sPadTriggerIn;
 
+// Buttons held by the Android on-screen controls. Written by the UI thread,
+// read by the game thread.
+static SDL_atomic_t sTouchKeys;
+
+#ifdef __ANDROID__
+#include <jni.h>
+
+JNIEXPORT void JNICALL Java_com_heartsoul_recomp_DualScreenBridge_nativeSetTouchKeys(JNIEnv *env, jclass clazz, jint touchKeys)
+{
+    (void)env;
+    (void)clazz;
+    SDL_AtomicSet(&sTouchKeys, touchKeys & 0x3FF);
+}
+#endif
+
 static u16 PadKeyFromButton(Uint8 button)
 {
     switch (button)
@@ -1151,7 +1166,8 @@ u16 Platform_GetKeyInput(void)
     return (gamepadKeys != 0) ? gamepadKeys : keys;
 #endif
 
-    return keys | sPadKeys | PadStickKeys() | DualScreen_ConsumeInjectedKeys();
+    return keys | sPadKeys | PadStickKeys() | DualScreen_ConsumeInjectedKeys()
+        | (u16)SDL_AtomicGet(&sTouchKeys);
 }
 
 void VDraw(SDL_Texture *texture)

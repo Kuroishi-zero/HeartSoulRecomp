@@ -3,12 +3,14 @@ package com.heartsoul.recomp;
 import android.app.ActivityOptions;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Point;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.Display;
+import android.view.ViewGroup;
 
 import org.libsdl.app.SDLActivity;
 
@@ -35,6 +37,7 @@ public class HeartSoulActivity extends SDLActivity {
     private Object lastSink;
     private String lastJson;
     private boolean bridgeBroken;
+    private TouchControlsView touchControls;
     private int ticksUntilDisplayCheck;
     private boolean bottomScreenEnabled = true;
     // A display whose Presentation was refused: use the activity there.
@@ -127,6 +130,11 @@ public class HeartSoulActivity extends SDLActivity {
         bottomScreenEnabled = settings.bottomScreen;
         running = true;
         super.onCreate(savedInstanceState);
+        if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) {
+            touchControls = new TouchControlsView(this);
+            addContentView(touchControls, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
     }
 
     @Override
@@ -152,6 +160,9 @@ public class HeartSoulActivity extends SDLActivity {
     @Override
     protected void onPause() {
         resumed = false;
+        if (touchControls != null) {
+            touchControls.release();
+        }
         handler.removeCallbacks(reclaimFocusLater);
         handler.removeCallbacks(poll);
         dismissPresentation();

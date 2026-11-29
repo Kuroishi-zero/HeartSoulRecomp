@@ -34,6 +34,12 @@ public final class DualScreenBridge {
      */
     public static native void nativeInjectKeys(int keys, int frames);
 
+    /**
+     * The buttons the on-screen controls are holding right now, with the same
+     * masks as nativeInjectKeys. Stays held until the next call.
+     */
+    public static native void nativeSetTouchKeys(int keys);
+
     /** Documents, matching enum DualScreenDoc. */
     public static final int DOC_NONE = 0;
     public static final int DOC_BAG = 1;
