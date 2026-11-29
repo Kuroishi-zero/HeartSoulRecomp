@@ -12,7 +12,7 @@ jobs:
         with:
           submodules: recursive
       - run: docker build -t hns-port port/docker
-      - run: port/android-data.sh
+      - run: touch .histignore && port/android-data.sh
       # The NDK build also needs the generated headers and graphics.
       - run: sudo tar --exclude=./.git --exclude=./android/SDL2 --exclude=./build/pc32 --exclude=./build/pc64 -czf /tmp/data.tar.gz .
       - uses: actions/upload-artifact@v4
